@@ -1,0 +1,35 @@
+name: Build tunnel engine (AAR)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+
+      - name: Build tunnel library
+        run: ./gradlew --no-daemon :tunnel:assembleRelease
+
+      - name: Show output
+        run: ls -la tunnel/build/outputs/aar/ && sha256sum tunnel/build/outputs/aar/*.aar
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: amneziawg-tunnel-aar
+          path: tunnel/build/outputs/aar/*.aar
